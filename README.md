@@ -1,0 +1,24 @@
+# AshTown
+
+A static site that lists projects, with links and downloads. There is no build step.
+
+## Add a project
+
+1. Open `projects.js`.
+2. Copy one `{ ... }` block and fill in the name, description, links and downloads.
+3. Remove `placeholder: true`.
+4. For a download, put the file in `downloads/` and use its path, such as `downloads/my-project.zip`.
+5. Commit and push.
+
+GitHub refuses files over 100 MB. For bigger ones, attach the file to a GitHub release and add its address under `links`.
+
+## Preview
+
+Open `index.html` in a browser.
+
+## Files
+
+- `projects.js`: the projects
+- `index.html`: the page and its introduction
+- `style.css`: colors and layout
+- `town.js`: draws the buildings

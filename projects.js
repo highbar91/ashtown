@@ -1,0 +1,47 @@
+// This is the only file you need to edit to change what AshTown shows.
+//
+// To add a project, copy one { ... } block, paste it into the list, and edit it.
+// The order here is the order on the page.
+//
+//   name         The project's name.
+//   description  One or two sentences about it.
+//   placeholder  true shows an empty lot. Delete the line once the project is real.
+//   color        Optional building color: "brick", "teal", "mustard" or "plum".
+//   links        Buttons that open a page: { label, url }
+//   downloads    Buttons that save a file: { label, file, note }
+//                Put the file in the downloads folder. note is optional,
+//                for example "Mac, 34 MB".
+//
+// A finished entry looks like this:
+//
+//   {
+//     name: "My project",
+//     description: "What it does, in a sentence.",
+//     color: "teal",
+//     links: [{ label: "Open it", url: "https://example.com" }],
+//     downloads: [{ label: "Download", file: "downloads/my-project.zip", note: "Mac, 34 MB" }],
+//   },
+
+window.PROJECTS = [
+  {
+    name: "Placeholder 1",
+    description: "Replace this with your first project's name and a sentence about it.",
+    placeholder: true,
+    links: [],
+    downloads: [],
+  },
+  {
+    name: "Placeholder 2",
+    description: "A project can have links, downloads, or both.",
+    placeholder: true,
+    links: [],
+    downloads: [],
+  },
+  {
+    name: "Placeholder 3",
+    description: "Add as many as you like. Each one gets its own building.",
+    placeholder: true,
+    links: [],
+    downloads: [],
+  },
+];
