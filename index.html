@@ -5,41 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AshTown</title>
 <meta name="description" content="Projects by Ash, with links and downloads.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1424">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
-  <div class="wrap intro">
+  <div class="intro">
     <h1>AshTown</h1>
-    <p>The things I build all live here. Open a project or download it below.</p>
+    <p>A city adrift, and everything I build has a place in it. Each district is a project.</p>
   </div>
-  <svg class="scene" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <circle class="orb" cx="905" cy="52" r="32"/>
-    <path class="hill back" d="M-600 260V170Q-300 90 0 160T560 140T1200 150T1800 130V260Z"/>
-    <path class="hill" d="M-600 260V215Q-200 170 240 210T900 200T1800 205V260Z"/>
-    <g class="tree"><path class="trunk" d="M335 246V170"/><ellipse cx="335" cy="150" rx="36" ry="50"/></g>
-    <g class="tree"><path class="trunk" d="M405 246V195"/><ellipse cx="405" cy="180" rx="25" ry="35"/></g>
-    <g class="tree"><path class="trunk" d="M815 246V180"/><ellipse cx="815" cy="162" rx="31" ry="44"/></g>
-    <g class="hall">
-      <path class="roof" d="M565 78L600 34L635 78Z"/>
-      <path class="wall" d="M572 78H628V130H572Z"/>
-      <circle class="clock" cx="600" cy="102" r="15"/><path class="hands" d="M600 93V102L607 106"/>
-      <path class="roof" d="M470 158L600 116L730 158Z"/>
-      <path class="wall" d="M482 158H718V248H482Z"/>
-      <path class="glass" d="M504 180h26v38h-26zM546 180h26v38h-26zM628 180h26v38h-26zM670 180h26v38h-26z"/>
-      <path class="door" d="M586 248V196A14 14 0 0 1 614 196V248Z"/>
-    </g>
-    <path class="ground" d="M-600 246H1800V260H-600Z"/>
-  </svg>
+  <svg id="city" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 </header>
-<main class="wrap">
-  <h2>Projects</h2>
+<main>
+  <h2 class="hidden">Projects</h2>
   <ul id="town"></ul>
   <noscript><p>The project list needs JavaScript to show.</p></noscript>
 </main>
 <script src="projects.js"></script>
-<script src="town.js"></script>
+<script src="town.js?v=2"></script>
 </body>
 </html>

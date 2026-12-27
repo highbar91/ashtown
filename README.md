@@ -6,7 +6,7 @@ A static site that lists projects, with links and downloads. There is no build s
 
 1. Open `projects.js`.
 2. Copy one `{ ... }` block and fill in the name, description, links and downloads.
-3. Remove `placeholder: true`.
+3. Remove `placeholder: true`, and pick a `district` if you want a certain look.
 4. For a download, put the file in `downloads/` and use its path, such as `downloads/my-project.zip`.
 5. Commit and push.
 
@@ -21,4 +21,4 @@ Open `index.html` in a browser.
 - `projects.js`: the projects
 - `index.html`: the page and its introduction
 - `style.css`: colors and layout
-- `town.js`: draws the buildings
+- `town.js`: draws the city and its districts

@@ -5,8 +5,9 @@
 //
 //   name         The project's name.
 //   description  One or two sentences about it.
-//   placeholder  true shows an empty lot. Delete the line once the project is real.
-//   color        Optional building color: "brick", "teal", "mustard" or "plum".
+//   placeholder  true shows a hologram of an unbuilt district. Delete the line once the project is real.
+//   district     Optional part of the city: "spires", "gardens", "shipyards",
+//                "foundry" or "observatory". Left out, they are used in turn.
 //   links        Buttons that open a page: { label, url }
 //   downloads    Buttons that save a file: { label, file, note }
 //                Put the file in the downloads folder. note is optional,
@@ -17,7 +18,7 @@
 //   {
 //     name: "My project",
 //     description: "What it does, in a sentence.",
-//     color: "teal",
+//     district: "observatory",
 //     links: [{ label: "Open it", url: "https://example.com" }],
 //     downloads: [{ label: "Download", file: "downloads/my-project.zip", note: "Mac, 34 MB" }],
 //   },
@@ -39,7 +40,7 @@ window.PROJECTS = [
   },
   {
     name: "Placeholder 3",
-    description: "Add as many as you like. Each one gets its own building.",
+    description: "Add as many as you like. Each one gets its own district.",
     placeholder: true,
     links: [],
     downloads: [],

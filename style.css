@@ -1,54 +1,73 @@
 :root {
-  --sky: #bfe0e6; --page: #eef5f3; --ink: #17332f; --soft: #456059;
-  --hill: #7fb09a; --hill-back: #a3cbbb; --leaf: #3d7a5e; --trunk: #5b4638;
-  --ground: #24443f; --hall: #f6f1df; --roof: #24443f; --glass: #5d8f9b;
-  --orb: #ffd66b; --line: #6f8c84;
-  --brick: #c8553d; --teal: #2f8586; --mustard: #d99a2b; --plum: #7b4b73;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sky: #14263a; --page: #0f1c2b; --ink: #e9f0ee; --soft: #a9bdc0;
-    --hill: #1f4146; --hill-back: #1a3344; --leaf: #2b5a4c; --trunk: #6b574b;
-    --ground: #2c4356; --hall: #8d96a0; --roof: #3a5266; --glass: #ffd66b;
-    --orb: #f3efda; --line: #6d8791;
-    --brick: #9c4331; --teal: #25696c; --mustard: #a87722; --plum: #654060;
-  }
+  --space: #0d1424; --ink: #f3e9dc; --soft: #b3b6c8; --ember: #ffb45e; --holo: #86c5c9;
+  --display: Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", sans-serif;
 }
 * { box-sizing: border-box; }
 body {
-  margin: 0; background: var(--page); color: var(--ink);
-  font: 1.0625rem/1.5 "Avenir Next", Avenir, "Segoe UI", Roboto, sans-serif;
+  margin: 0; color: var(--ink); background-color: var(--space);
+  font: 1.0625rem/1.55 "Avenir Next", Avenir, "Segoe UI", Roboto, sans-serif;
+  background-image:
+    radial-gradient(1.8px 1.8px at 40px 60px, #fffc, transparent), radial-gradient(1.5px 1.5px at 170px 220px, #fffa, transparent),
+    radial-gradient(2.2px 2.2px at 90px 130px, #ffe3c4dd, transparent), radial-gradient(1.5px 1.5px at 250px 40px, #fffb, transparent),
+    radial-gradient(1.5px 1.5px at 20px 300px, #fff9, transparent);
+  background-size: 311px 337px, 263px 389px, 457px 419px, 373px 293px, 199px 431px;
 }
-.wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
-header { background: var(--sky); overflow: hidden; }
-.intro { padding-top: clamp(2.5rem, 7vw, 4.5rem); }
-h1 { margin: 0; font-size: clamp(3rem, 11vw, 6.5rem); line-height: 1; font-weight: 800; letter-spacing: .01em; }
-.intro p { margin: 1rem 0 0; max-width: 34ch; font-size: 1.25rem; }
-.scene { display: block; width: 100%; height: clamp(210px, 24vw, 300px); }
-.orb { fill: var(--orb); } .hill { fill: var(--hill); } .hill.back { fill: var(--hill-back); }
-.tree ellipse { fill: var(--leaf); } .trunk { stroke: var(--trunk); stroke-width: 7; }
-.hall .wall, .clock { fill: var(--hall); } .roof, .door { fill: var(--roof); } .glass { fill: var(--glass); }
-.clock, .hands { stroke: var(--roof); stroke-width: 3; } .hands { fill: none; }
-.ground { fill: var(--ground); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-main { padding-block: 3rem 5rem; }
-h2 { margin: 0 0 1.5rem; font-size: 1.75rem; letter-spacing: -.015em; }
-#town { list-style: none; margin: 0; padding: 0; display: grid; gap: 3rem 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-#town li { display: flex; flex-direction: column; }
-.plot { display: block; width: 100%; height: 190px; border-bottom: 10px solid var(--ground); }
-.brick { fill: var(--brick); } .teal { fill: var(--teal); } .mustard { fill: var(--mustard); } .plum { fill: var(--plum); }
-.lot { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-dasharray: 8 7; }
-.post { stroke: var(--trunk); stroke-width: 5; } .sign { fill: var(--hall); }
-.sign-text { fill: #17332f; font-size: 13px; font-weight: 700; text-anchor: middle; }
-.info { padding: 1rem 1.5rem 0 0; }
-h3 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
-.info p { margin: .35rem 0 0; color: var(--soft); }
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
-.actions a {
-  padding: .55rem 1rem; border: 2px solid var(--ink); border-radius: 6px;
-  color: var(--ink); font-weight: 600; text-decoration: none;
-}
-.actions a.download { background: var(--ink); color: var(--page); }
+/* The city */
+header { position: relative; height: clamp(600px, 100svh, 940px); overflow: hidden; }
+#city { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro { position: relative; z-index: 1; width: min(1160px, 100% - 3rem); margin: auto; padding-top: clamp(2.5rem, 8vh, 5rem); }
+h1 { margin: 0; font: 500 clamp(3.5rem, 8vw, 7rem)/1 var(--display); letter-spacing: -.01em; }
+.intro p { margin: 1.1rem 0 0; max-width: 24ch; text-wrap: balance; font-size: 1.25rem; line-height: 1.45; }
+
+/* Buildings: a is the shaded face, b is the lit face */
+.a { fill: var(--a); } .b { fill: var(--b); }
+.far { --a: #39405f; --b: #575677; } .mid { --a: #2e3553; --b: #6f6580; } .near { --a: #232a45; --b: #a98a8c; }
+.win { stroke: var(--ember); fill: none; stroke-width: 2.4; stroke-dasharray: 3 7; }
+.far .win { opacity: .4; } .mid .win { opacity: .7; }
+.line { stroke: var(--b); fill: none; stroke-width: 2.5; }
+.light { fill: var(--ember); } .glass { fill: #86c5c92e; stroke: #b9dcdb; stroke-width: 2; }
+.leaf { fill: #4f8a72; } .leaf.alt { fill: #75a67f; }
+.ring { fill: none; stroke: var(--b); stroke-width: 13; } .ring.in { stroke: var(--a); stroke-width: 5; }
+.ship { animation: drift 70s linear infinite; } .ship.slow { animation-duration: 110s; animation-delay: -60s; }
+@keyframes drift { from { transform: translateX(-200px); } to { transform: translateX(1800px); } }
+
+/* Districts, strung along one transit line */
+main { width: min(1160px, 100% - 3rem); margin: auto; padding-bottom: 6rem; }
+#town { list-style: none; margin: 0; padding: 0; }
+#town li { position: relative; display: grid; grid-template-columns: 58% 1fr; align-items: center; column-gap: 3rem; padding-block: 2.5rem; }
+#town li:nth-child(even) { grid-template-columns: 1fr 58%; }
+#town li:nth-child(even) .place { order: 2; }
+.place { display: block; width: 100%; height: auto; position: relative; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route path { fill: none; stroke: var(--ember); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; opacity: .75; vector-effect: non-scaling-stroke; }
+.info { position: relative; }
+h3 { margin: 0; font: 500 clamp(1.75rem, 3.2vw, 2.5rem)/1.15 var(--display); overflow-wrap: anywhere; }
+.info p { margin: .75rem 0 0; color: var(--soft); max-width: 42ch; }
+.info .district { margin-top: .35rem; color: var(--ember); }
+.empty .info .district { color: var(--holo); }
+
+/* An empty district is a hologram of what could be built there */
+.empty .plan :is(.a, .b, .glass, .leaf, .light) { fill: #86c5c914; stroke: var(--holo); stroke-width: 1.3; }
+.empty .plan :is(.line, .ring) { stroke: var(--holo); stroke-width: 1.3; }
+.empty .plan .win { display: none; }
+.empty .plan { stroke-dasharray: 5 3; }
+
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+.actions a { padding: .6rem 1.15rem; border: 2px solid var(--ink); border-radius: 4px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.actions a.download { background: var(--ember); border-color: var(--ember); color: var(--space); }
 .actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.actions a:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
-.actions small { font-weight: 400; margin-left: .35rem; }
+.actions a:focus-visible { outline: 3px solid var(--holo); outline-offset: 3px; }
+.actions small { font-weight: 500; margin-left: .35rem; }
+
+@media (max-width: 760px) {
+  header { height: 720px; }
+  #city { top: auto; bottom: 0; height: 560px; }
+  .intro { padding-top: 2.25rem; }
+  .intro p { font-size: 1.125rem; }
+  #town li, #town li:nth-child(even) { grid-template-columns: 100%; padding-block: 1.5rem 2.5rem; }
+  #town li:nth-child(even) .place { order: 0; }
+  .route { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ship { animation: none; transform: translateX(1050px); } .ship.slow { transform: translateX(330px); } }
