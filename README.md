@@ -22,3 +22,13 @@ Open `index.html` in a browser.
 - `index.html`: the page and its introduction
 - `style.css`: colors and layout
 - `town.js`: draws the city and its districts
+
+## Go back to the space look
+
+The earlier space design is in `space/` and online at `/space/`. It shows the same projects. To make it the main page again:
+
+```bash
+git checkout space-city -- index.html style.css town.js favicon.svg
+```
+
+Then commit and push.

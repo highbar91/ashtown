@@ -1,94 +1,118 @@
-// Draws the city, then one district per entry in projects.js.
+// Draws the moving city at the top, then one district per entry in projects.js.
 (function () {
   // Same numbers every visit, so the city never changes shape.
-  function random(seed) {
-    return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let seed = 4127;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // ---- The city ----
+  const canvas = document.getElementById("city"), ctx = canvas.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PAGE = [246, 248, 250], BLUE = [36, 72, 245];
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const css = (c, alpha = 1) => `rgba(${c.map(Math.round).join()},${alpha})`;
+  const REACH = 13;
+
+  const blocks = [];
+  for (let i = -REACH; i <= REACH; i++) for (let j = -REACH; j <= REACH; j++) {
+    const away = Math.hypot(i, j);
+    if (away > REACH) continue;
+    const tall = Math.exp(-(away * away) / 34);
+    blocks.push({ i, j, away, size: 0.3 + random() * 0.1, height: 0.12 + random() * 0.5 + random() ** 2 * 6.5 * tall, phase: random() * 6.3, signal: random() < 0.3 ? 1 : 0, lift: 0 });
+  }
+  blocks.sort((a, b) => a.i + a.j - b.i - b.j);
+
+  let width, height, unit, cx, cy, pointer = null;
+  function resize() {
+    const ratio = Math.min(devicePixelRatio || 1, 1.5);
+    width = canvas.clientWidth; height = canvas.clientHeight;
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const wide = width > 760;
+    unit = wide ? Math.max(38, width * 0.034) : 27;
+    cx = width * (wide ? 0.64 : 0.5);
+    cy = height * (wide ? 0.66 : 0.72);
+  }
+  const at = (i, j, z = 0) => [cx + (i - j) * unit, cy + (i + j) * unit * 0.5 - z * unit];
+
+  function face(points, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    points.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
   }
 
-  // A tower standing on y = base. The left half is shaded, the right half is lit.
-  function tower(x, base, w, h, cap = "flat", taper = 0.7) {
-    const top = base - h, half = w / 2, t = half * taper;
-    let s = `<path class="a" d="M${x - half} ${base}L${x - t} ${top}H${x}V${base}Z"/><path class="b" d="M${x + half} ${base}L${x + t} ${top}H${x}V${base}Z"/>`;
-    if (cap === "needle") s += `<path class="a" d="M${x - t} ${top}L${x} ${top - w * 1.9}V${top}Z"/><path class="b" d="M${x + t} ${top}L${x} ${top - w * 1.9}V${top}Z"/>`;
-    if (cap === "dome") s += `<path class="a" d="M${x - t} ${top}A${t} ${t} 0 0 1 ${x} ${top - t}V${top}Z"/><path class="b" d="M${x + t} ${top}A${t} ${t} 0 0 0 ${x} ${top - t}V${top}Z"/>`;
-    if (cap === "crown") s += `<path class="a" d="M${x - t} ${top}L${x - half * 1.5} ${top - 10}L${x - t} ${top - 20}H${x}V${top}Z"/><path class="b" d="M${x + t} ${top}L${x + half * 1.5} ${top - 10}L${x + t} ${top - 20}H${x}V${top}Z"/><path class="line" d="M${x} ${top - 20}V${top - 20 - w}"/>`;
-    if (cap === "slant") s += `<path class="a" d="M${x - t} ${top}L${x} ${top - t}V${top}Z"/><path class="b" d="M${x} ${top}V${top - t}L${x + t} ${top - t * 2}V${top}Z"/>`;
-    const inset = Math.min(t, half) * 0.5;
-    if (w > 15) s += `<path class="win" d="M${x - inset} ${top + 12}V${base - 8}"/>`;
-    if (w > 24) s += `<path class="win" stroke-dashoffset="5" d="M${x + inset} ${top + 20}V${base - 8}"/>`;
-    return s;
-  }
-
-  function hanging(x, y, w, h) {
-    return `<g transform="translate(0 ${2 * y}) scale(1 -1)">${tower(x, y, w, h, "needle", 0.5)}</g>`;
-  }
-
-  function skyline(seed, base, from, to, step, minH, maxH, center) {
-    const r = random(seed), caps = ["flat", "needle", "dome", "crown", "slant", "needle"];
-    let s = "";
-    for (let x = from; x < to; x += step * (0.7 + r() * 0.6)) {
-      const near = Math.max(0, 1 - Math.abs(x - center) / ((to - from) / 2));
-      const h = minH + (maxH - minH) * near ** 1.4 * (0.55 + r() * 0.45);
-      s += tower(Math.round(x), base, Math.round(step * (0.55 + r() * 0.4)), Math.round(h), caps[Math.floor(r() * 6)], 0.55 + r() * 0.4);
+  function frame(time) {
+    ctx.clearRect(0, 0, width, height);
+    // A pulse spreads out from the center and lights some buildings as it passes.
+    const pulse = (4 + time * 1.8) % (REACH + 8);
+    for (const b of blocks) {
+      const [bx, by] = at(b.i, b.j);
+      if (bx < -unit || bx > width + unit || by - b.height * unit * 1.1 > height + unit) continue;
+      let target = b.signal * Math.exp(-((b.away - pulse) ** 2) / 3);
+      if (pointer) {
+        target = Math.max(target, Math.exp(-((bx - pointer[0]) ** 2 + ((by - pointer[1]) * 2) ** 2) / (unit * unit * 9)));
+      }
+      b.lift += (target - b.lift) * (time ? 0.12 : 1);
+      const z = b.height * (1 + 0.07 * Math.sin(time * 0.8 + b.phase)) + b.lift * 1.3;
+      const fog = Math.min(1, (b.away / REACH) ** 2.2);
+      const tint = (color) => mix(mix(color, BLUE, b.lift * 0.85), PAGE, fog);
+      const { i, j, size: r } = b;
+      const L = at(i - r, j + r, z), F = at(i + r, j + r, z), R = at(i + r, j - r, z), B = at(i - r, j - r, z);
+      const drop = ([x, y]) => [x, y + z * unit];
+      // Walls fade into the ground.
+      const wall = (color) => {
+        const g = ctx.createLinearGradient(0, F[1], 0, F[1] + Math.max(z * unit, 1));
+        g.addColorStop(0, css(tint(color))); g.addColorStop(1, css(mix(tint(color), PAGE, 0.8)));
+        return g;
+      };
+      face([L, F, drop(F), drop(L)], wall([196, 206, 224]));
+      face([F, R, drop(R), drop(F)], wall([112, 126, 156]));
+      face([L, F, R, B], css(mix(mix([255, 255, 255], [150, 170, 255], b.lift), PAGE, fog)));
     }
-    return s;
   }
 
-  const ship = `<path fill="#e9dccb" d="M0 0L34 -5L58 0L34 5Z"/><path fill="#8b7f8f" d="M8 0L20 -13L30 -4Z"/><path stroke="#ffb45e" stroke-width="2" d="M-46 0H-2"/>`;
+  let visible = true, last = 0;
+  function loop(now) {
+    if (!visible) return;
+    if (now - last > 30) { last = now; frame(now / 1000); }
+    requestAnimationFrame(loop);
+  }
+  new ResizeObserver(() => { resize(); frame(last / 1000); }).observe(canvas);
+  resize(); frame(0);
+  if (!still) {
+    new IntersectionObserver(([entry]) => {
+      const was = visible; visible = entry.isIntersecting;
+      if (visible && !was) requestAnimationFrame(loop);
+    }).observe(canvas);
+    const header = canvas.parentElement;
+    header.addEventListener("pointermove", (e) => { const box = canvas.getBoundingClientRect(); pointer = [e.clientX - box.left, e.clientY - box.top]; });
+    header.addEventListener("pointerleave", () => { pointer = null; });
+    requestAnimationFrame(loop);
+  }
 
-  document.getElementById("city").innerHTML = `
-    <defs>
-      <linearGradient id="planet" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#f2b183"/><stop offset=".5" stop-color="#c8705a"/><stop offset="1" stop-color="#3a2c46"/></linearGradient>
-      <linearGradient id="hull" x2="0" y2="1"><stop stop-color="#59526c"/><stop offset="1" stop-color="#1b2138"/></linearGradient>
-      <radialGradient id="haze"><stop stop-color="#d98a6c" stop-opacity=".5"/><stop offset="1" stop-color="#d98a6c" stop-opacity="0"/></radialGradient>
-      <clipPath id="disc"><circle cx="1110" cy="330" r="285"/></clipPath>
-    </defs>
-    <g fill="none" stroke="#d9a98a" transform="rotate(-14 1110 330)"><ellipse cx="1110" cy="330" rx="480" ry="82" stroke-width="16" opacity=".45"/><ellipse cx="1110" cy="330" rx="525" ry="94" stroke-width="5" opacity=".5"/></g>
-    <circle cx="1110" cy="330" r="285" fill="url(#planet)"/>
-    <g clip-path="url(#disc)" fill="none" stroke="#7d3f45" opacity=".28" transform="rotate(-14 1110 330)"><path stroke-width="26" d="M800 215Q1110 265 1420 215"/><path stroke-width="12" d="M800 275Q1110 330 1420 275"/><path stroke-width="38" d="M800 430Q1110 490 1420 430"/></g>
-    <g fill="none" stroke="#f0c9a4" transform="rotate(-14 1110 330)"><path stroke-width="16" opacity=".75" d="M630 330A480 82 0 0 0 1590 330"/><path stroke-width="5" opacity=".7" d="M585 330A525 94 0 0 0 1635 330"/></g>
-    <g transform="translate(0 235)"><g class="ship">${ship}</g></g>
-    <g transform="translate(0 420) scale(.6)"><g class="ship slow">${ship}</g></g>
-    <g class="far">${skyline(41, 655, 235, 1370, 30, 50, 330, 800)}</g>
-    <ellipse cx="800" cy="655" rx="680" ry="260" fill="url(#haze)" opacity=".6"/>
-    <g class="mid">${skyline(97, 660, 215, 1390, 46, 35, 270, 800)}
-      <path class="line" d="M480 560H700M880 530H1110M650 480H790"/></g>
-    <g class="near">${tower(800, 665, 120, 370, "flat", 0.42)}${tower(800, 296, 48, 90, "needle", 0.6)}
-      <path class="a" d="M730 300L800 288V318Z"/><path class="b" d="M870 300L800 288V318Z"/>
-      <path class="a" d="M705 440L800 424V462Z"/><path class="b" d="M895 440L800 424V462Z"/>
-      ${tower(708, 668, 56, 215, "crown", 0.6)}${tower(893, 668, 60, 250, "dome", 0.65)}
-      ${skyline(23, 672, 190, 690, 62, 22, 120, 690)}${skyline(71, 672, 925, 1420, 62, 22, 130, 925)}</g>
-    <g class="mid">${[[430, 60, 34], [540, 80, 40], [660, 70, 46], [955, 75, 46], [1065, 85, 40], [1170, 60, 34]].map(([x, h, w]) => hanging(x, 730, w, h)).join("")}</g>
-    <path fill="url(#hull)" d="M130 668H1470L1300 716L1080 752L920 772L850 850L800 900L750 850L680 772L520 752L300 716Z"/>
-    <path fill="#ffffff12" d="M800 668H1470L1300 716L1080 752L920 772L850 850L800 900Z"/>
-    <ellipse cx="800" cy="668" rx="670" ry="13" fill="#8a7683"/>
-    <path class="win" d="M240 692H1360M420 724H1180M690 762H910"/>
-    <path class="win" d="M800 790V890"/>`;
-
+  // ---- Districts ----
+  // Each building is [x, y, width, depth, height, blue?] on a 10 by 10 plot.
   const DISTRICTS = {
-    spires: ["The Spires", () => tower(195, 300, 44, 110, "slant") + tower(410, 300, 48, 130, "dome") + tower(245, 304, 48, 150, "needle", 0.55) + tower(355, 304, 46, 165, "crown", 0.6) + tower(300, 308, 66, 172, "needle", 0.5) + tower(145, 306, 34, 55, "dome") + tower(460, 306, 38, 70, "needle")],
-    gardens: ["The Gardens", () => {
-      const trees = [[205, 34], [240, 52], [360, 48], [395, 34], [330, 28]].map(([x, h], i) => `<path class="line" d="M${x} 302V${302 - h}"/><ellipse class="leaf ${i % 2 ? "alt" : ""}" cx="${x}" cy="${300 - h}" rx="${h * 0.5}" ry="${h * 0.62}"/>`).join("");
-      return tower(118, 303, 38, 90, "dome") + tower(486, 303, 40, 115, "needle") + tower(290, 302, 34, 90, "needle", 0.5) + trees +
-        `<path class="glass" d="M155 304A145 165 0 0 1 445 304Z"/><path class="line" opacity=".7" d="M300 139V304M300 139Q215 190 212 304M300 139Q385 190 388 304M172 235H428"/>` + tower(300, 142, 16, 14, "needle");
-    }],
-    shipyards: ["The Shipyards", () => `<circle class="ring" cx="315" cy="185" r="112"/><circle class="ring in" cx="315" cy="185" r="96"/>` +
-      `<path class="a" d="M205 190L262 176L262 204Z"/><path class="b" d="M262 176H372L438 190L372 204H262Z"/><path class="a" d="M280 176L300 150H336L356 176Z"/><path class="light" d="M378 184H412V188H378Z"/>` +
-      tower(140, 304, 46, 150, "crown") + tower(188, 306, 34, 80, "flat", 0.9) + tower(470, 304, 44, 120, "slant") + tower(425, 306, 34, 60, "dome") + tower(270, 306, 30, 38) + tower(350, 306, 40, 30)],
-    foundry: ["The Foundry", () => tower(180, 302, 40, 200, "flat", 0.65) + tower(236, 302, 40, 165, "flat", 0.65) + tower(420, 302, 46, 215, "flat", 0.65) +
-      `<circle class="light" cx="180" cy="98" r="7"/><circle class="light" cx="236" cy="133" r="7"/><circle class="light" cx="420" cy="83" r="8"/>` +
-      `<path class="a" d="M130 306V250L190 225V250L250 225V250L310 225V306Z"/><path class="b" d="M310 306V200H400L470 240V306Z"/><path class="light" d="M335 306V262A22 22 0 0 1 379 262V306Z"/><path class="win" d="M145 272H298M400 262H462"/>` + tower(488, 306, 32, 70, "dome")],
-    observatory: ["The Observatory", () => tower(150, 303, 40, 120, "crown") + tower(462, 303, 42, 95, "needle") +
-      `<path class="b" d="M318 168L440 70L464 98L346 200Z"/><path class="a" d="M436 62L472 104L480 97L444 55Z"/>` +
-      `<path class="a" d="M195 240A105 105 0 0 1 300 135V240Z"/><path class="b" d="M405 240A105 105 0 0 0 300 135V240Z"/><path class="a" d="M180 306V240H300V306Z"/><path class="b" d="M300 306V240H420V306Z"/><path class="win" d="M194 262H408M194 284H408"/>` + tower(200, 307, 28, 40, "dome")],
+    spires: ["The Spires", [[1, 1, 1.5, 1.5, 3.5], [4, 1, 1.5, 1.5, 6], [7.3, 1, 1.5, 1.5, 3], [1, 4, 1.5, 1.5, 5], [4, 4, 2, 2, 8.5, 1], [7.3, 4.2, 1.5, 1.5, 4.5], [1.2, 7.3, 1.5, 1.5, 2.2], [4.2, 7.3, 1.5, 1.5, 3.4], [7.3, 7.3, 1.5, 1.5, 1.6]]],
+    gardens: ["The Gardens", [[1, 1, 3.4, 3.4, 0.5], [5.6, 1, 3.4, 3.4, 0.5], [2, 2, 1.4, 1.4, 1.2, 0, 0.5], [6.6, 2, 1.4, 1.4, 1.8, 0, 0.5], [1, 5.6, 3.4, 3.4, 0.5], [1.7, 6.3, 2, 2, 1.1, 0, 0.5], [5.6, 5.6, 3.4, 3.4, 0.5], [6.2, 6.2, 2.2, 2.2, 1.1, 1, 0.5], [6.8, 6.8, 1, 1, 1.4, 1, 1.6]]],
+    shipyards: ["The Shipyards", [[1, 1, 8, 1.2, 3.2], [1, 2.6, 1.2, 6.4, 2.4], [3.6, 4, 5, 1.1, 0.8, 1], [3.6, 6.2, 5, 1.1, 0.8], [3.6, 8.2, 3, 0.8, 0.5]]],
+    foundry: ["The Foundry", [[1, 1, 1.1, 1.1, 7], [3, 1, 1.1, 1.1, 5.6], [5, 1, 1.1, 1.1, 7.6, 1], [1, 3, 7.8, 2.6, 2.6], [1, 6.4, 3.4, 2.5, 1.4], [5.4, 6.4, 3.4, 2.5, 1.9]]],
+    observatory: ["The Observatory", [[1.4, 1.4, 7.2, 7.2, 0.9], [2.4, 2.4, 5.2, 5.2, 1.3, 0, 0.9], [3.4, 3.4, 3.2, 3.2, 1.3, 0, 2.2], [4.3, 4.3, 1.4, 1.4, 2.8, 1, 3.5]]],
   };
   const KINDS = Object.keys(DISTRICTS);
 
-  function island() {
-    return `<g class="mid">${hanging(215, 355, 26, 45)}${hanging(385, 355, 28, 55)}</g>
-      <path fill="#39405f" d="M50 304L130 345L205 372L262 425L300 470V304Z"/><path fill="#6b5f78" d="M550 304L478 340L400 368L345 428L300 470V304Z"/>
-      <path fill="#2c3350" d="M130 345L205 372L262 425L228 340Z"/><path fill="#85717f" d="M478 340L400 368L372 330Z"/>
-      <ellipse cx="300" cy="304" rx="250" ry="15" fill="#8a7683"/><path class="win" d="M95 322H505"/>`;
+  function plan(buildings, empty) {
+    const p = (x, y, z = 0) => `${200 + (x - y) * 17},${132 + (x + y) * 8.5 - z * 14}`;
+    const shape = (className, ...points) => `<polygon class="${className}" points="${points.join(" ")}"/>`;
+    let s = shape("ground", p(0, 0), p(10, 0), p(10, 10), p(0, 10));
+    for (const [x, y, w, d, h, key, z = 0] of buildings) {
+      const X = x + w, Y = y + d, t = z + h;
+      if (empty) { if (!z) s += shape("footprint", p(x, y), p(X, y), p(X, Y), p(x, Y)); continue; }
+      s += `<g class="${key ? "key" : ""}">` + shape("left", p(x, Y, t), p(X, Y, t), p(X, Y, z), p(x, Y, z)) +
+        shape("right", p(X, Y, t), p(X, y, t), p(X, y, z), p(X, Y, z)) + shape("top", p(x, y, t), p(X, y, t), p(X, Y, t), p(x, Y, t)) + "</g>";
+    }
+    return `<svg class="plan" viewBox="20 40 360 270" aria-hidden="true">${s}</svg>`;
   }
 
   function el(tag, className, text) {
@@ -101,12 +125,9 @@
   const town = document.getElementById("town");
   window.PROJECTS.forEach((project, index) => {
     const kind = KINDS.includes(project.district) ? project.district : KINDS[index % KINDS.length];
-    const [place, draw] = DISTRICTS[kind];
-    const last = index === window.PROJECTS.length - 1;
+    const [place, buildings] = DISTRICTS[kind];
     const item = el("li", project.placeholder ? "empty" : "");
-    // The transit line runs straight down the middle. Districts dock to it on alternate sides, and it ends at the last one.
-    item.innerHTML = `<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V${last ? 62 : 100}"/></svg>
-      <svg class="place" viewBox="0 0 600 480" aria-hidden="true">${island()}<g class="near plan">${draw()}</g></svg>`;
+    item.innerHTML = plan(buildings, project.placeholder);
 
     const info = el("div", "info");
     info.append(el("h3", "", project.name), el("p", "district", project.placeholder ? `${place}, not built yet` : place), el("p", "", project.description));

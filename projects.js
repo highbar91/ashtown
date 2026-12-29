@@ -5,7 +5,7 @@
 //
 //   name         The project's name.
 //   description  One or two sentences about it.
-//   placeholder  true shows a hologram of an unbuilt district. Delete the line once the project is real.
+//   placeholder  true shows the district as not built yet. Delete the line once the project is real.
 //   district     Optional part of the city: "spires", "gardens", "shipyards",
 //                "foundry" or "observatory". Left out, they are used in turn.
 //   links        Buttons that open a page: { label, url }
