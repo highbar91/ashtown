@@ -25,11 +25,15 @@
 
 window.PROJECTS = [
   {
-    name: "Placeholder 1",
-    description: "Replace this with your first project's name and a sentence about it.",
-    placeholder: true,
+    name: "BoombacK",
+    description: "Two teams, plenty of rockets and one very large mech. Reflect their shots back at them, on one computer or online.",
+    district: "shipyards",
     links: [],
-    downloads: [],
+    // These always point at the newest version. Its release script replaces the files.
+    downloads: [
+      { label: "Download for Mac", file: "https://github.com/highbar91/ashtown/releases/download/boomback/boomback-mac.zip" },
+      { label: "Download for Windows", file: "https://github.com/highbar91/ashtown/releases/download/boomback/boomback-windows.zip" },
+    ],
   },
   {
     name: "Placeholder 2",
