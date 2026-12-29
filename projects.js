@@ -42,11 +42,4 @@ window.PROJECTS = [
     links: [{ label: "Open it", url: "https://highbar91.github.io/little-chicken-baby-tracker/" }],
     downloads: [],
   },
-  {
-    name: "Placeholder 3",
-    description: "Add as many as you like.",
-    placeholder: true,
-    links: [],
-    downloads: [],
-  },
 ];
