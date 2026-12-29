@@ -36,10 +36,10 @@ window.PROJECTS = [
     ],
   },
   {
-    name: "Placeholder 2",
-    description: "A project can have links, downloads, or both.",
-    placeholder: true,
-    links: [],
+    name: "Little Chicken Baby Tracker",
+    description: "See how big a baby is at each stage of pregnancy, measured in chicken: from a fleck of pepper to a full roast.",
+    district: "gardens",
+    links: [{ label: "Open it", url: "https://highbar91.github.io/little-chicken-baby-tracker/" }],
     downloads: [],
   },
   {
