@@ -1,4 +1,4 @@
-// Draws the moving city at the top, then one district per entry in projects.js.
+// Draws the moving city at the top, then one picture per entry in projects.js.
 (function () {
   // Same numbers every visit, so the city never changes shape.
   let seed = 4127;
@@ -91,14 +91,14 @@
     requestAnimationFrame(loop);
   }
 
-  // ---- Districts ----
+  // ---- Project pictures ----
   // Each building is [x, y, width, depth, height, blue?] on a 10 by 10 plot.
   const DISTRICTS = {
-    spires: ["The Spires", [[1, 1, 1.5, 1.5, 3.5], [4, 1, 1.5, 1.5, 6], [7.3, 1, 1.5, 1.5, 3], [1, 4, 1.5, 1.5, 5], [4, 4, 2, 2, 8.5, 1], [7.3, 4.2, 1.5, 1.5, 4.5], [1.2, 7.3, 1.5, 1.5, 2.2], [4.2, 7.3, 1.5, 1.5, 3.4], [7.3, 7.3, 1.5, 1.5, 1.6]]],
-    gardens: ["The Gardens", [[1, 1, 3.4, 3.4, 0.5], [5.6, 1, 3.4, 3.4, 0.5], [2, 2, 1.4, 1.4, 1.2, 0, 0.5], [6.6, 2, 1.4, 1.4, 1.8, 0, 0.5], [1, 5.6, 3.4, 3.4, 0.5], [1.7, 6.3, 2, 2, 1.1, 0, 0.5], [5.6, 5.6, 3.4, 3.4, 0.5], [6.2, 6.2, 2.2, 2.2, 1.1, 1, 0.5], [6.8, 6.8, 1, 1, 1.4, 1, 1.6]]],
-    shipyards: ["The Shipyards", [[1, 1, 8, 1.2, 3.2], [1, 2.6, 1.2, 6.4, 2.4], [3.6, 4, 5, 1.1, 0.8, 1], [3.6, 6.2, 5, 1.1, 0.8], [3.6, 8.2, 3, 0.8, 0.5]]],
-    foundry: ["The Foundry", [[1, 1, 1.1, 1.1, 7], [3, 1, 1.1, 1.1, 5.6], [5, 1, 1.1, 1.1, 7.6, 1], [1, 3, 7.8, 2.6, 2.6], [1, 6.4, 3.4, 2.5, 1.4], [5.4, 6.4, 3.4, 2.5, 1.9]]],
-    observatory: ["The Observatory", [[1.4, 1.4, 7.2, 7.2, 0.9], [2.4, 2.4, 5.2, 5.2, 1.3, 0, 0.9], [3.4, 3.4, 3.2, 3.2, 1.3, 0, 2.2], [4.3, 4.3, 1.4, 1.4, 2.8, 1, 3.5]]],
+    spires: [[1, 1, 1.5, 1.5, 3.5], [4, 1, 1.5, 1.5, 6], [7.3, 1, 1.5, 1.5, 3], [1, 4, 1.5, 1.5, 5], [4, 4, 2, 2, 8.5, 1], [7.3, 4.2, 1.5, 1.5, 4.5], [1.2, 7.3, 1.5, 1.5, 2.2], [4.2, 7.3, 1.5, 1.5, 3.4], [7.3, 7.3, 1.5, 1.5, 1.6]],
+    gardens: [[1, 1, 3.4, 3.4, 0.5], [5.6, 1, 3.4, 3.4, 0.5], [2, 2, 1.4, 1.4, 1.2, 0, 0.5], [6.6, 2, 1.4, 1.4, 1.8, 0, 0.5], [1, 5.6, 3.4, 3.4, 0.5], [1.7, 6.3, 2, 2, 1.1, 0, 0.5], [5.6, 5.6, 3.4, 3.4, 0.5], [6.2, 6.2, 2.2, 2.2, 1.1, 1, 0.5], [6.8, 6.8, 1, 1, 1.4, 1, 1.6]],
+    shipyards: [[1, 1, 8, 1.2, 3.2], [1, 2.6, 1.2, 6.4, 2.4], [3.6, 4, 5, 1.1, 0.8, 1], [3.6, 6.2, 5, 1.1, 0.8], [3.6, 8.2, 3, 0.8, 0.5]],
+    foundry: [[1, 1, 1.1, 1.1, 7], [3, 1, 1.1, 1.1, 5.6], [5, 1, 1.1, 1.1, 7.6, 1], [1, 3, 7.8, 2.6, 2.6], [1, 6.4, 3.4, 2.5, 1.4], [5.4, 6.4, 3.4, 2.5, 1.9]],
+    observatory: [[1.4, 1.4, 7.2, 7.2, 0.9], [2.4, 2.4, 5.2, 5.2, 1.3, 0, 0.9], [3.4, 3.4, 3.2, 3.2, 1.3, 0, 2.2], [4.3, 4.3, 1.4, 1.4, 2.8, 1, 3.5]],
   };
   const KINDS = Object.keys(DISTRICTS);
 
@@ -125,12 +125,12 @@
   const town = document.getElementById("town");
   window.PROJECTS.forEach((project, index) => {
     const kind = KINDS.includes(project.district) ? project.district : KINDS[index % KINDS.length];
-    const [place, buildings] = DISTRICTS[kind];
+    const buildings = DISTRICTS[kind];
     const item = el("li", project.placeholder ? "empty" : "");
     item.innerHTML = plan(buildings, project.placeholder);
 
     const info = el("div", "info");
-    info.append(el("h3", "", project.name), el("p", "district", project.placeholder ? `${place}, not built yet` : place), el("p", "", project.description));
+    info.append(el("h3", "", project.name), el("p", "", project.description));
 
     const actions = el("div", "actions");
     for (const link of project.links || []) {

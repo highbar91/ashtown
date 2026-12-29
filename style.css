@@ -24,8 +24,6 @@ main { width: min(1200px, 100% - 3rem); margin: auto; padding: 3rem 0 7rem; }
 .info { padding-top: 1.25rem; }
 h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .info p { margin: .6rem 0 0; color: var(--soft); max-width: 42ch; }
-.info .district { margin-top: .2rem; color: var(--blue); }
-.empty .info .district { color: var(--soft); }
 
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
 .actions a { padding: .6rem 1.1rem; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); font-weight: 500; text-decoration: none; transition: background .15s, color .15s; }

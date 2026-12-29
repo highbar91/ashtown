@@ -45,8 +45,6 @@ main { width: min(1160px, 100% - 3rem); margin: auto; padding-bottom: 6rem; }
 .info { position: relative; }
 h3 { margin: 0; font: 500 clamp(1.75rem, 3.2vw, 2.5rem)/1.15 var(--display); overflow-wrap: anywhere; }
 .info p { margin: .75rem 0 0; color: var(--soft); max-width: 42ch; }
-.info .district { margin-top: .35rem; color: var(--ember); }
-.empty .info .district { color: var(--holo); }
 
 /* An empty district is a hologram of what could be built there */
 .empty .plan :is(.a, .b, .glass, .leaf, .light) { fill: #86c5c914; stroke: var(--holo); stroke-width: 1.3; }

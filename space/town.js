@@ -66,21 +66,21 @@
     <path class="win" d="M800 790V890"/>`;
 
   const DISTRICTS = {
-    spires: ["The Spires", () => tower(195, 300, 44, 110, "slant") + tower(410, 300, 48, 130, "dome") + tower(245, 304, 48, 150, "needle", 0.55) + tower(355, 304, 46, 165, "crown", 0.6) + tower(300, 308, 66, 172, "needle", 0.5) + tower(145, 306, 34, 55, "dome") + tower(460, 306, 38, 70, "needle")],
-    gardens: ["The Gardens", () => {
+    spires: () => tower(195, 300, 44, 110, "slant") + tower(410, 300, 48, 130, "dome") + tower(245, 304, 48, 150, "needle", 0.55) + tower(355, 304, 46, 165, "crown", 0.6) + tower(300, 308, 66, 172, "needle", 0.5) + tower(145, 306, 34, 55, "dome") + tower(460, 306, 38, 70, "needle"),
+    gardens: () => {
       const trees = [[205, 34], [240, 52], [360, 48], [395, 34], [330, 28]].map(([x, h], i) => `<path class="line" d="M${x} 302V${302 - h}"/><ellipse class="leaf ${i % 2 ? "alt" : ""}" cx="${x}" cy="${300 - h}" rx="${h * 0.5}" ry="${h * 0.62}"/>`).join("");
       return tower(118, 303, 38, 90, "dome") + tower(486, 303, 40, 115, "needle") + tower(290, 302, 34, 90, "needle", 0.5) + trees +
         `<path class="glass" d="M155 304A145 165 0 0 1 445 304Z"/><path class="line" opacity=".7" d="M300 139V304M300 139Q215 190 212 304M300 139Q385 190 388 304M172 235H428"/>` + tower(300, 142, 16, 14, "needle");
-    }],
-    shipyards: ["The Shipyards", () => `<circle class="ring" cx="315" cy="185" r="112"/><circle class="ring in" cx="315" cy="185" r="96"/>` +
+    },
+    shipyards: () => `<circle class="ring" cx="315" cy="185" r="112"/><circle class="ring in" cx="315" cy="185" r="96"/>` +
       `<path class="a" d="M205 190L262 176L262 204Z"/><path class="b" d="M262 176H372L438 190L372 204H262Z"/><path class="a" d="M280 176L300 150H336L356 176Z"/><path class="light" d="M378 184H412V188H378Z"/>` +
-      tower(140, 304, 46, 150, "crown") + tower(188, 306, 34, 80, "flat", 0.9) + tower(470, 304, 44, 120, "slant") + tower(425, 306, 34, 60, "dome") + tower(270, 306, 30, 38) + tower(350, 306, 40, 30)],
-    foundry: ["The Foundry", () => tower(180, 302, 40, 200, "flat", 0.65) + tower(236, 302, 40, 165, "flat", 0.65) + tower(420, 302, 46, 215, "flat", 0.65) +
+      tower(140, 304, 46, 150, "crown") + tower(188, 306, 34, 80, "flat", 0.9) + tower(470, 304, 44, 120, "slant") + tower(425, 306, 34, 60, "dome") + tower(270, 306, 30, 38) + tower(350, 306, 40, 30),
+    foundry: () => tower(180, 302, 40, 200, "flat", 0.65) + tower(236, 302, 40, 165, "flat", 0.65) + tower(420, 302, 46, 215, "flat", 0.65) +
       `<circle class="light" cx="180" cy="98" r="7"/><circle class="light" cx="236" cy="133" r="7"/><circle class="light" cx="420" cy="83" r="8"/>` +
-      `<path class="a" d="M130 306V250L190 225V250L250 225V250L310 225V306Z"/><path class="b" d="M310 306V200H400L470 240V306Z"/><path class="light" d="M335 306V262A22 22 0 0 1 379 262V306Z"/><path class="win" d="M145 272H298M400 262H462"/>` + tower(488, 306, 32, 70, "dome")],
-    observatory: ["The Observatory", () => tower(150, 303, 40, 120, "crown") + tower(462, 303, 42, 95, "needle") +
+      `<path class="a" d="M130 306V250L190 225V250L250 225V250L310 225V306Z"/><path class="b" d="M310 306V200H400L470 240V306Z"/><path class="light" d="M335 306V262A22 22 0 0 1 379 262V306Z"/><path class="win" d="M145 272H298M400 262H462"/>` + tower(488, 306, 32, 70, "dome"),
+    observatory: () => tower(150, 303, 40, 120, "crown") + tower(462, 303, 42, 95, "needle") +
       `<path class="b" d="M318 168L440 70L464 98L346 200Z"/><path class="a" d="M436 62L472 104L480 97L444 55Z"/>` +
-      `<path class="a" d="M195 240A105 105 0 0 1 300 135V240Z"/><path class="b" d="M405 240A105 105 0 0 0 300 135V240Z"/><path class="a" d="M180 306V240H300V306Z"/><path class="b" d="M300 306V240H420V306Z"/><path class="win" d="M194 262H408M194 284H408"/>` + tower(200, 307, 28, 40, "dome")],
+      `<path class="a" d="M195 240A105 105 0 0 1 300 135V240Z"/><path class="b" d="M405 240A105 105 0 0 0 300 135V240Z"/><path class="a" d="M180 306V240H300V306Z"/><path class="b" d="M300 306V240H420V306Z"/><path class="win" d="M194 262H408M194 284H408"/>` + tower(200, 307, 28, 40, "dome"),
   };
   const KINDS = Object.keys(DISTRICTS);
 
@@ -101,7 +101,7 @@
   const town = document.getElementById("town");
   window.PROJECTS.forEach((project, index) => {
     const kind = KINDS.includes(project.district) ? project.district : KINDS[index % KINDS.length];
-    const [place, draw] = DISTRICTS[kind];
+    const draw = DISTRICTS[kind];
     const last = index === window.PROJECTS.length - 1;
     const item = el("li", project.placeholder ? "empty" : "");
     // The transit line runs straight down the middle. Districts dock to it on alternate sides, and it ends at the last one.
@@ -109,7 +109,7 @@
       <svg class="place" viewBox="0 0 600 480" aria-hidden="true">${island()}<g class="near plan">${draw()}</g></svg>`;
 
     const info = el("div", "info");
-    info.append(el("h3", "", project.name), el("p", "district", project.placeholder ? `${place}, not built yet` : place), el("p", "", project.description));
+    info.append(el("h3", "", project.name), el("p", "", project.description));
 
     const actions = el("div", "actions");
     for (const link of project.links || []) {

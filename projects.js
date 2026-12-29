@@ -5,8 +5,8 @@
 //
 //   name         The project's name.
 //   description  One or two sentences about it.
-//   placeholder  true shows the district as not built yet. Delete the line once the project is real.
-//   district     Optional part of the city: "spires", "gardens", "shipyards",
+//   placeholder  true shows an outline instead of a finished picture. Delete the line once the project is real.
+//   district     Optional picture to show above the name: "spires", "gardens", "shipyards",
 //                "foundry" or "observatory". Left out, they are used in turn.
 //   links        Buttons that open a page: { label, url }
 //   downloads    Buttons that save a file: { label, file, note }
@@ -44,7 +44,7 @@ window.PROJECTS = [
   },
   {
     name: "Placeholder 3",
-    description: "Add as many as you like. Each one gets its own district.",
+    description: "Add as many as you like.",
     placeholder: true,
     links: [],
     downloads: [],
